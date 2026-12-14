@@ -99,6 +99,15 @@
       };
       recognition.onend = () => { micBtn.textContent = '🎙️ Tap to speak'; };
     }
+    // Live Today's Calls Counter
+    const BASE_CALLS = 24; // Set to 0 if you only want to count your logged calls
+    function updateTodayCount() {
+      const logs = JSON.parse(localStorage.getItem('callLogs') || '[]');
+      const today = new Date().toLocaleDateString();
+      const todaySaved = logs.filter(log => log.date === today).length;
+      document.getElementById('total-count').textContent = BASE_CALLS + todaySaved;
+    }
+    updateTodayCount();
 
     // 4. Save Logs Locally (Offline-First)
     document.getElementById('save-btn').onclick = () => {
@@ -107,7 +116,7 @@
       const logs = JSON.parse(localStorage.getItem('callLogs') || '[]');
       logs.unshift({ note: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
       localStorage.setItem('callLogs', JSON.stringify(logs));
-      
+      updateTodayCount(); // <-- Updates the "Today's calls" number immediately
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `<div class="card-top"><span>New Call Note</span><span class="badge badge-green">Logged</span></div>
