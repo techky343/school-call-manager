@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>School Call Manager</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f8f9fa; color: #1f2937; padding: 20px; max-width: 720px; margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .badge { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-bottom: 28px; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; }
+    .stat-label { font-size: 0.85rem; color: #6b7280; margin-top: 4px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .card-meta { font-size: 0.8rem; color: #6b7280; margin: 6px 0; }
+    .card-note { font-size: 0.9rem; }
+    .doc-section { margin-top: 28px; }
+    .subtext { font-size: 0.85rem; color: #6b7280; margin-bottom: 10px; }
+    textarea { width: 100%; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; font-size: 0.95rem; min-height: 70px; resize: vertical; }
+    .voice-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; }
+    .mic-btn { background: none; border: none; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0; }
+    .save-btn { width: 100%; padding: 12px; border: none; border-radius: 999px; background: #166534; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>School Call Manager</h1>
+    <span id="network-status" class="badge badge-green">Online mode</span>
+  </header>
+
+  <div class="stats">
+    <div><div class="stat-num" id="total-count">24</div><div class="stat-label">Today's calls</div></div>
+    <div><div class="stat-num">5</div><div class="stat-label">Missed calls</div></div>
+    <div><div class="stat-num">3</div><div class="stat-label">Follow-ups</div></div>
+  </div>
+
+  <h2>Recent call logs</h2>
+  <div id="logs-container">
+    <div class="card">
+      <div class="card-top"><span>Parent - Grade 10</span><span class="badge badge-green">Incoming</span></div>
+      <div class="card-meta">10:30 AM · 04:25 minutes</div>
+      <div class="card-note">Examination registration clarification</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span>Parent - Grade 9</span><span class="badge badge-red">Missed</span></div>
+      <div class="card-meta">10:15 AM</div>
+      <div class="card-note">Call back required</div>
+    </div>
+  </div>
+
+  <div class="doc-section">
+    <h2>Call documentation</h2>
+    <div class="subtext">Speak or type your conversation summary</div>
+    <textarea id="summary-input" placeholder="Parent requested clarification regarding examination registration..."></textarea>
+    <div class="voice-row">
+      <button type="button" class="mic-btn" id="mic-btn">🎙️ Tap to speak</button>
+      <span class="badge badge-green">Voice-to-text</span>
+    </div>
+    <button type="button" class="save-btn" id="save-btn">Save call details</button>
+  </div>
+
+  <script>
+    // 1. Register Service Worker for Offline Support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    // 2. Live Online/Offline Status Indicator
+    const statusBadge = document.getElementById('network-status');
+    function updateStatus() {
+      statusBadge.textContent = navigator.onLine ? 'Online mode' : 'Offline mode';
+    }
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+
+    // 3. Web Speech API for Voice-to-Text
+    const micBtn = document.getElementById('mic-btn');
+    const summaryInput = document.getElementById('summary-input');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      micBtn.onclick = () => {
+        micBtn.textContent = '🔴 Listening...';
+        recognition.start();
+      };
+      recognition.onresult = (e) => {
+        summaryInput.value += (summaryInput.value ? ' ' : '') + e.results[0][0].transcript;
+      };
+      recognition.onend = () => { micBtn.textContent = '🎙️ Tap to speak'; };
+    }
+
+    // 4. Save Logs Locally (Offline-First)
+    document.getElementById('save-btn').onclick = () => {
+      const text = summaryInput.value.trim();
+      if (!text) return;
+      const logs = JSON.parse(localStorage.getItem('callLogs') || '[]');
+      logs.unshift({ note: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('callLogs', JSON.stringify(logs));
+      
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="card-top"><span>New Call Note</span><span class="badge badge-green">Logged</span></div>
+                        <div class="card-meta">${logs[0].time}</div>
+                        <div class="card-note">${text}</div>`;
+      document.getElementById('logs-container').prepend(card);
+      summaryInput.value = '';
+    };
+  </script>
+</body>
+</html>
