@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>School Call Manager</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f8f9fa;
+      color: #1f2937;
+      padding: 20px;
+      max-width: 850px;
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    h1 { font-size: 1.3rem; margin: 0; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .doc-section { margin-top: 25px; }
+
+    .subtext {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.95rem;
+      min-height: 100px;
+      resize: vertical;
+      background: #fff;
+    }
+
+    .voice-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .mic-btn {
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      padding: 5px 0;
+    }
+
+    .mic-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .selection-section {
+      margin: 18px 0;
+    }
+
+    .selection-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    .choice input { accent-color: #166534; }
+
+    .support-choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+
+    .support-choice input { accent-color: #166534; }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .save-btn, .export-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .save-btn {
+      border: none;
+      background: #166534;
+      color: #fff;
+    }
+
+    .export-btn {
+      border: 1px solid #166534;
+      background: #fff;
+      color: #166534;
+    }
+
+    .log-section { margin-top: 30px; }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .card-meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin: 7px 0;
+    }
+
+    .card-note {
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      color: #6b7280;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 22px;
+      background: #fff;
+      border: 1px dashed #d1d5db;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .action-row { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>School Call Manager</h1>
+    <span id="network-status" class="badge badge-green">Online mode</span>
+  </header>
+
+  <!-- COUNTERS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num" id="total-count">0</div>
+      <div class="stat-label">Call Logged</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-num" id="missed-count">0</div>
+      <div class="stat-label">Missed Calls</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-num" id="incoming-count">0</div>
+      <div class="stat-label">Incoming</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-num" id="outgoing-count">0</div>
+      <div class="stat-label">Outgoing</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-num" id="support-count">0</div>
+      <div class="stat-label">Support Service</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-num" id="parent-count">0</div>
+      <div class="stat-label">Parent Connect</div>
+    </div>
+  </div>
+
+  <!-- CALL DOCUMENTATION -->
+  <div class="doc-section">
+    <h2>Call Documentation</h2>
+    <div class="subtext">
+      Speak or type a brief summary of the parent conversation.
+    </div>
+
+    <textarea
+      id="summary-input"
+      placeholder="Enter the call summary..."
+    ></textarea>
+
+    <div class="voice-row">
+      <button type="button" class="mic-btn" id="mic-btn">
+        🎙️ Tap to speak
+      </button>
+      <span class="badge badge-green">Voice-to-text</span>
+    </div>
+
+    <!-- CALL DIRECTION -->
+    <div class="selection-section">
+      <div class="selection-title">Call Type</div>
+      <div class="choice-row">
+        <label class="choice">
+          <input type="radio" name="call-type" value="Incoming" checked>
+          Incoming
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="call-type" value="Outgoing">
+          Outgoing
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="call-type" value="Missed">
+          Missed
+        </label>
+      </div>
+    </div>
+
+    <!-- CALL CLASSIFICATION -->
+    <div class="selection-section">
+      <div class="selection-title">Call Classification</div>
+
+      <label class="support-choice">
+        <input type="checkbox" id="support-checkbox">
+        Support Service
+      </label>
+
+      <div class="subtext" style="margin-top:8px;">
+        If Support Service is not selected, the call is counted under Parent Connect.
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-row">
+      <button type="button" class="save-btn" id="save-btn">
+        Save Call Details
+      </button>
+
+      <button type="button" class="export-btn" id="export-btn">
+        ⬇️ Download CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- LOGGED CALLS -->
+  <div class="log-section">
+    <div class="log-top">
+      <h2>Logged Calls</h2>
+      <span class="badge badge-blue" id="log-count">0 records</span>
+    </div>
+
+    <div id="logs-container"></div>
+  </div>
+
+  <script>
+    // Service worker for offline support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(error => {
+        console.warn('Service worker registration failed:', error);
+      });
+    }
+
+    // Network status
+    const statusBadge = document.getElementById('network-status');
+
+    function updateStatus() {
+      const online = navigator.onLine;
+      statusBadge.textContent = online ? 'Online mode' : 'Offline mode';
+      statusBadge.className = online
+        ? 'badge badge-green'
+        : 'badge badge-red';
+    }
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+
+    // Local storage helpers
+    const STORAGE_KEY = 'callLogs';
+
+    function getLogs() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function getToday() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // Dynamic counters
+    function updateCounters() {
+      const logs = getLogs();
+      const today = getToday();
+      const todayLogs = logs.filter(log => log.date === today);
+
+      document.getElementById('total-count').textContent =
+        todayLogs.length;
+
+      document.getElementById('missed-count').textContent =
+        todayLogs.filter(log => log.type === 'Missed').length;
+
+      document.getElementById('incoming-count').textContent =
+        todayLogs.filter(log => log.type === 'Incoming').length;
+
+      document.getElementById('outgoing-count').textContent =
+        todayLogs.filter(log => log.type === 'Outgoing').length;
+
+      document.getElementById('support-count').textContent =
+        todayLogs.filter(log => log.classification === 'Support Service').length;
+
+      document.getElementById('parent-count').textContent =
+        todayLogs.filter(log => log.classification === 'Parent Connect').length;
+
+      document.getElementById('log-count').textContent =
+        `${logs.length} records`;
+    }
+
+    // Render saved calls safely
+    function renderSavedLogs() {
+      const logs = getLogs();
+      const container = document.getElementById('logs-container');
+      container.replaceChildren();
+
+      if (logs.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No calls have been logged yet.';
+        container.appendChild(empty);
+        return;
+      }
+
+      logs.forEach(log => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const title = document.createElement('span');
+        title.textContent = log.classification || 'Parent Connect';
+
+        const badge = document.createElement('span');
+        badge.className = 'badge ' +
+          (log.type === 'Missed' ? 'badge-red' : 'badge-green');
+        badge.textContent = log.type || 'Call';
+
+        top.append(title, badge);
+
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        meta.textContent = `${log.date || ''} · ${log.time || ''}`;
+
+        const note = document.createElement('div');
+        note.className = 'card-note';
+        note.textContent = log.note || '';
+
+        card.append(top, meta, note);
+        container.appendChild(card);
+      });
+    }
+
+    // Voice-to-text
+    const micBtn = document.getElementById('mic-btn');
+    const summaryInput = document.getElementById('summary-input');
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      // Change to 'ta-IN' for Tamil or 'en-IN' for English.
+      recognition.lang = 'en-IN';
+
+      micBtn.onclick = () => {
+        if (isListening) {
+          recognition.stop();
+          return;
+        }
+
+        try {
+          recognition.start();
+          isListening = true;
+          micBtn.textContent = '🔴 Listening... Tap to stop';
+        } catch (error) {
+          console.error(error);
+          micBtn.textContent = '🎙️ Tap to speak';
+        }
+      };
+
+      recognition.onresult = event => {
+        let transcript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript + ' ';
+          }
+        }
+
+        if (transcript.trim()) {
+          summaryInput.value +=
+            (summaryInput.value ? ' ' : '') + transcript.trim();
+        }
+      };
+
+      recognition.onerror = event => {
+        console.error('Speech recognition error:', event.error);
+        isListening = false;
+        micBtn.textContent = '🎙️ Tap to speak';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.textContent = '🎙️ Tap to speak';
+      };
+    } else {
+      micBtn.textContent = 'Voice input unavailable';
+      micBtn.disabled = true;
+    }
+
+    // Save call details
+    document.getElementById('save-btn').onclick = () => {
+      const note = summaryInput.value.trim();
+
+      if (!note) {
+        alert('Please enter or speak a call summary before saving.');
+        return;
+      }
+
+      // Disconnect microphone before saving
+      if (recognition && isListening) {
+        recognition.stop();
+      }
+
+      isListening = false;
+      micBtn.textContent = '🎙️ Tap to speak';
+
+      const selectedType =
+        document.querySelector('input[name="call-type"]:checked').value;
+
+      const isSupport =
+        document.getElementById('support-checkbox').checked;
+
+      const now = new Date();
+
+      const newLog = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        date: getToday(),
+        time: now.toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        type: selectedType,
+        classification: isSupport ? 'Support Service' : 'Parent Connect',
+        note: note
+      };
+
+      const logs = getLogs();
+      logs.unshift(newLog);
+      saveLogs(logs);
+
+      summaryInput.value = '';
+      document.getElementById('support-checkbox').checked = false;
+      document.querySelector('input[name="call-type"][value="Incoming"]').checked = true;
+
+      updateCounters();
+      renderSavedLogs();
+    };
+
+    // CSV export, with optional reset
+    document.getElementById('export-btn').onclick = () => {
+      const logs = getLogs();
+
+      if (logs.length === 0) {
+        alert('No saved call logs to download.');
+        return;
+      }
+
+      const resetAfterDownload = confirm(
+        'Do you want to reset the counters and clear all saved call logs after downloading the CSV?\n\n' +
+        'OK = Download and clear all logs\n' +
+        'Cancel = Download only; keep all logs'
+      );
+
+      const headers = [
+        'Date',
+        'Time',
+        'Call Type',
+        'Classification',
+        'Call Summary'
+      ];
+
+      const rows = logs.map(log => [
+        log.date || '',
+        log.time || '',
+        log.type || '',
+        log.classification || '',
+        log.note || ''
+      ]);
+
+      const escapeCSV = value =>
+        '"' + String(value).replace(/"/g, '""') + '"';
+
+      const csvContent = [
+        headers.map(escapeCSV).join(','),
+        ...rows.map(row => row.map(escapeCSV).join(','))
+      ].join('\r\n');
+
+      const blob = new Blob(
+        ['\uFEFF' + csvContent],
+        { type: 'text/csv;charset=utf-8;' }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download =
+        `school-call-logs-${getToday()}.csv`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (resetAfterDownload) {
+        saveLogs([]);
+        updateCounters();
+        renderSavedLogs();
+        alert('CSV downloaded. All saved call logs and counters have been reset.');
+      }
+    };
+
+    // Initial load
+    updateCounters();
+    renderSavedLogs();
+  </script>
+
+</body>
+</html>
