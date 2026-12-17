@@ -1,4 +1,4 @@
-const CACHE_NAME = 'school-call-manager-v3';
+const CACHE_NAME = 'school-call-manager';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
